@@ -1,0 +1,5 @@
+Manga Auto — ระบบผลิตมังงะญี่ปุ่นอัตโนมัติ
+
+แตก ZIP ทั้งโฟลเดอร์แล้วดับเบิลคลิก setup.exe หรือ ติดตั้งครั้งแรก.bat
+ใน Chrome เปิด Developer mode ที่ chrome://extensions แล้วกด Load unpacked เลือกโฟลเดอร์ extension ของ Manga Auto
+ล็อกอิน ChatGPT กับ Google Flow ในโปรไฟล์นั้น เปิดแผงข้าง เลือกแนวเรื่องและโทนสี แล้วกดสร้าง

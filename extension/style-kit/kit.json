@@ -1,0 +1,16 @@
+{
+  "files": [
+    {
+      "file": "kit-manga-mono.jpg",
+      "categories": [],
+      "kind": "scene",
+      "artStyle": "manga-mono"
+    },
+    {
+      "file": "kit-manga-color.jpg",
+      "categories": [],
+      "kind": "scene",
+      "artStyle": "manga-color"
+    }
+  ]
+}

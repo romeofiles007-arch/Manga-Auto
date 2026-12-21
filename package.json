@@ -1,0 +1,9 @@
+{
+  "name": "manga-auto",
+  "version": "0.1.7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-setup.mjs"
+  }
+}

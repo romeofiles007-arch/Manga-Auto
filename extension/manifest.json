@@ -1,0 +1,121 @@
+{
+  "manifest_version": 3,
+  "name": "Manga Auto",
+  "version": "0.1.17",
+  "description": "ผลิตมังงะญี่ปุ่นอัตโนมัติด้วย ChatGPT, Google Flow และโปรแกรมตัดต่อในเครื่อง",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxZ/cWAd55L9aNzyjdpnfQhenAaIDboINOsZJwzE38jDeWJ0FKcNt/ssqzfash9CGmjpLBJveLf3Ded0EXqhlahKRqFqI2owrCRPRefY/HCA9TWueX70/QSBVr0spw7lbYJy4+I6VvLxiehMEjrjk2nN+tS8o3zF/HDC5zzBEImEq9yQvAse00rud0WvLmat74EPw5rowFj2XfryqrX+4XuRrzHEFCKVzmyw24g0PF9DlIpHtwDw3gMrTbZgLJ29LBX6nBb/xDP8cbGaUNWdiTFqXjPQ/eDy2MDc5xwYQvdah+OsRb0BNiNdHZGJDtZKhsg5h3BMGHNHq2rvvnQraXwIDAQAB",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "alarms",
+    "nativeMessaging",
+    "sidePanel",
+    "notifications",
+    "debugger"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://gemini.google.com/*",
+    "https://flow.google.com/*",
+    "https://labs.google/*",
+    "https://*.googleusercontent.com/*",
+    "https://shopee.co.th/*",
+    "https://*.shopee.co.th/*",
+    "https://*.susercontent.com/*",
+    "https://www.tiktok.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.tiktok.com/tiktokstudio/*",
+        "https://www.tiktok.com/login*"
+      ],
+      "js": [
+        "content-common.js",
+        "tiktok-dom.js",
+        "content-tiktok.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://flow.google.com/*",
+        "https://labs.google/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "no-translate.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "selectors.js",
+        "content-common.js",
+        "content-chatgpt.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://flow.google.com/*"
+      ],
+      "js": [
+        "flow-text.js",
+        "flow-quota.js",
+        "content-flow-agent.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "content-common.js",
+        "content-gemini.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://shopee.co.th/*",
+        "https://*.shopee.co.th/*"
+      ],
+      "js": [
+        "content-shopee.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Manga Auto — เปิดแผงทำคลิป",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

@@ -1,0 +1,67 @@
+:root, html[data-dept] {
+  color-scheme: dark;
+  --bg:#211c1a; --panel:#2e2724; --pick:#3a302b; --ink:#e9dfd3; --muted:#c2afa0;
+  --line:#785f53; --accent:#e59a85; --accent-ink:#241714;
+  --ok:#90c4a5; --warn:#efbd75; --danger:#f5a0a3;
+  --world-image:url('agents/manga-studio.webp'); --world-wash:rgba(30,23,21,.76);
+  --temple-wood:#281f1c; --temple-gold:#efbb93; --temple-surface:#3a302b;
+  --panel-shadow:0 4px 14px #170f0d55;
+  --dept-chatgpt:#c8b6e3; --dept-chatgpt-pick:#382e44;
+  --dept-review:#edb7e2; --dept-review-pick:#492e48;
+  --dept-flow:#eea5ac; --dept-flow-pick:#452d31;
+  --dept-meta:#a0c8ad; --dept-meta-pick:#293a31;
+  --dept-voice:#a3c7d5; --dept-voice-pick:#28383d;
+  --dept-edit:#e9ae87; --dept-edit-pick:#453228;
+}
+
+html[data-dept='chatgpt'] { --manga-dept-shade:#3b536f; --manga-dept-highlight:#aec9e4; }
+html[data-dept='review'] { --manga-dept-shade:#62375e; --manga-dept-highlight:#edb7e2; }
+html[data-dept='flow'] { --manga-dept-shade:#713844; --manga-dept-highlight:#f0aab0; }
+html[data-dept='meta'] { --manga-dept-shade:#4b5e38; --manga-dept-highlight:#b6cb93; }
+html[data-dept='voice'] { --manga-dept-shade:#285d60; --manga-dept-highlight:#8ecdc8; }
+html[data-dept='edit'] { --manga-dept-shade:#774e2f; --manga-dept-highlight:#eeb88b; }
+
+html[data-category][data-dept] {
+  --bg:color-mix(in srgb,#1b1818 79%,var(--manga-dept-shade));
+  --panel:color-mix(in srgb,#252021 64%,var(--manga-dept-shade));
+  --pick:color-mix(in srgb,#2d2524 55%,var(--manga-dept-shade));
+  --line:color-mix(in srgb,#231c1c 53%,var(--manga-dept-highlight));
+  --accent:var(--manga-dept-highlight); --accent-ink:#211917;
+  --action:var(--accent); --action-ink:var(--accent-ink);
+  --temple-gold:var(--manga-dept-highlight); --temple-surface:var(--pick);
+  --manga-hero-ink:color-mix(in srgb,#141011 69%,var(--manga-dept-shade));
+  --world-wash:color-mix(in srgb,var(--manga-hero-ink) 80%,transparent);
+  --category-bg:var(--bg); --category-panel:var(--panel); --category-pick:var(--pick);
+  --category-line:var(--line); --category-accent:var(--accent); --category-accent-ink:var(--accent-ink);
+}
+
+body::before {
+  background:linear-gradient(var(--world-wash),var(--world-wash)),var(--world-image) center top / cover no-repeat,var(--bg);
+}
+
+html[data-category] .brand-lockup {
+  background:var(--manga-hero-ink,#261e1c); color:var(--ink); border:1px solid var(--line); border-radius:8px;
+}
+
+html[data-category] .heroBanner, .heroBanner {
+  --hero-shade:var(--manga-hero-ink,#1d1513);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--hero-shade) 40%,transparent),
+    color-mix(in srgb,var(--hero-shade) 82%,transparent) 41%,color-mix(in srgb,var(--hero-shade) 96%,transparent) 85%),
+    var(--world-image) center 48% / cover no-repeat,#30241f;
+  color:var(--ink); border:2px solid var(--line); border-radius:8px;
+  box-shadow:3px 4px 0 #170e0c65;
+}
+
+.heroTitle,.studioHero .heroTitle { color:var(--ink); }
+.heroSub,.studioHero .heroSub { color:#d6c5b5; }
+.studioHero .heroStep,.studioHero[data-mood] .heroStep { color:var(--temple-gold); }
+.studioHero[data-mood='done'] .heroStep { color:var(--ok); }
+.studioHero[data-mood='failed'] .heroStep { color:var(--danger); }
+.heroActor .sea-portrait { filter:drop-shadow(2px 4px 2px #100a0899); }
+
+.heroCrew button { border:1px solid var(--line); background:var(--panel); }
+.heroCrew button[aria-current='true'] { background:var(--pick); }
+.agentBlock, #autoSection .agentBlock, main > section.step.agentSetting { --accent-ink:#241714; --setting-ink:#241714; }
+html[data-category] .crewTip, .crewTip { background:#211a18; color:var(--ink); border-color:var(--line); }
+.crewTip small { color:var(--muted); }
+.crewTip .crewTipState { color:#ffc5b8; }

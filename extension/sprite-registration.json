@@ -1,0 +1,708 @@
+{
+  "version": 2,
+  "description": "วัดพื้นยืนของตัวละครมังงะทั้ง 12 เฟรมจากพิกเซลจริงใน extension/agents/phi-*.png แล้วล็อกให้พื้นอยู่ระดับเดียวกันทุกเฟรม (สร้างด้วย scripts/build-sprite-registration.py)",
+  "characters": {
+    "chatgpt": {
+      "image": "agents/phi-chatgpt.png",
+      "sha256": "f3ae52f57d5e8059fcd432ac697a8c85ae2df8b05004530f649089a2bb44c2ef",
+      "width": 1280,
+      "height": 960,
+      "referenceFloor": 100.0,
+      "frames": [
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        }
+      ]
+    },
+    "review": {
+      "image": "agents/phi-review.png",
+      "sha256": "7bc47cdc060c7da754b289b2a5fa28920b1b95005c279a022cef4b0f52370361",
+      "width": 1448,
+      "height": 1086,
+      "referenceFloor": 100.0,
+      "frames": [
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        }
+      ]
+    },
+    "flow": {
+      "image": "agents/phi-flow.png",
+      "sha256": "26760fd4f9f23acbbfe9c90b1c971c391274ab45c750c873e52d00e6d319ceed",
+      "width": 1280,
+      "height": 960,
+      "referenceFloor": 98.85417,
+      "frames": [
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.10417,
+          "sourceFloor": 98.75,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.20833,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.20833,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.20833,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.20833,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 98.85417,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        }
+      ]
+    },
+    "meta": {
+      "image": "agents/phi-meta.png",
+      "sha256": "fca80de05dbafc4624bc83d0aa6dc1d68513e3ddfd5db5890b3d7b893cb3af1e",
+      "width": 1280,
+      "height": 960,
+      "referenceFloor": 100.0,
+      "frames": [
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 100.0,
+          "registeredFloor": 100.0,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        }
+      ]
+    },
+    "voice": {
+      "image": "agents/phi-voice.png",
+      "sha256": "b8f74377532ca3a64f36fe640eba6aa5dab6f1c407b9274f177de10391b18a2b",
+      "width": 1280,
+      "height": 960,
+      "referenceFloor": 99.89583,
+      "frames": [
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.20833,
+          "sourceFloor": 99.6875,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.20833,
+          "sourceFloor": 99.6875,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.20833,
+          "sourceFloor": 99.6875,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.20833,
+          "sourceFloor": 99.6875,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.20833
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": -0.10417,
+          "sourceFloor": 100.0,
+          "registeredFloor": 99.89583,
+          "error": 0.0,
+          "unregisteredError": 0.10417
+        }
+      ]
+    },
+    "edit": {
+      "image": "agents/phi-edit.png",
+      "sha256": "174ea595acc4dfa216a42b5c8a3a021902e66a7e36b4e9b5333e33756cc3c836",
+      "width": 1280,
+      "height": 960,
+      "referenceFloor": 99.0625,
+      "frames": [
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        },
+        {
+          "scale": 1,
+          "x": 0,
+          "y": 0.0,
+          "sourceFloor": 99.0625,
+          "registeredFloor": 99.0625,
+          "error": 0.0,
+          "unregisteredError": 0.0
+        }
+      ]
+    }
+  }
+}

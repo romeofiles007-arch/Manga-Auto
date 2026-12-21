@@ -1,0 +1,84 @@
+node_modules/
+tts/.venv/
+tts/voices/*.wav
+projects/*/02_audio/segments/
+projects/*/05_images/
+projects/*/06_render/
+projects/_selftest/
+.env
+bridge/bridge.log
+native/host.bat
+tts/voices/*/
+tts/myvoice/transliterate_user.json
+__pycache__/
+projects/_previews/
+tts/.venv-edge/
+projects/_trash/
+bridge/jobs.json
+characters/*
+# คลังตัวละคร 48 ตัว (แผ่นแบบวาดใน ChatGPT) ขึ้น repo ด้วย — ผู้ใช้ 24 พ.ย. 2026 · รูปสินค้ายังอยู่ในเครื่องเท่านั้น
+!characters/cast/
+bridge/jobs-*.json
+
+# งานของผู้ใช้ (บท เสียงพากย์ ภาพ วิดีโอ) — ไม่ขึ้น repo สาธารณะ
+projects/*/
+projects/_autopilot_last.json
+projects/selected_topic.json
+
+# ทดสอบเปรียบเทียบโมเดลเสียง (venv + โมเดล + ผลลัพธ์ ขนาดใหญ่)
+tts/eval/
+tts/.venv-voxcpm/
+
+# แพ็กเกจส่งลูกค้า (scripts/build-package.mjs) — ใหญ่หลายร้อย MB และมีไบนารีแถม
+dist/
+runtime/
+native/.keys/
+refs/
+
+# ไม่ขึ้น repo สาธารณะ: โปรไฟล์ Chrome/ไฟล์สำรองของเครื่องมือออกแบบ · ตั้งค่าเครื่องนี้ · สถานะ/ประวัติของผู้ใช้
+.impeccable/
+.claude/
+desktop.ini
+projects/*.json
+Ex sample audio to scritp.txt
+
+# ค่าที่ตั้งในเครื่องนี้ (เสียงที่โคลนไว้ ฯลฯ) — ลูกค้าได้ config/default.config.json แทน (scripts/make-default-config.mjs)
+config/project.config.json
+
+# ── เพิ่ม พ.ย. 2568 (ตอนตั้ง git ให้โปรเจกต์ Manga Auto) ──
+_dist-*/
+_VERSION.json.disabled
+VERSION.json
+.impeccable/review/
+.impeccable/backups/
+setup.exe
+music/
+
+# ── Manga Auto ──
+# ภาพลิขสิทธิ์ของนักวาดจริง ใช้ในเครื่องเท่านั้น ห้ามขึ้น repo
+references/
+# พื้นที่ทำงานของ superpowers (ledger/brief/review)
+.superpowers/
+
+# ไฟล์ลงทะเบียน native host ที่ตัวติดตั้งสร้างต่อเครื่อง (มี path ของเครื่อง)
+native/com.mangaauto.bridge.json
+.env.*
+# ตัวอย่างที่ส่งไปกับแอป ต้องติดตามใน git เสมอ (.env.* ด้านบนจะกลืนมันถ้าไฟล์หลุดจาก index)
+!.env.example
+!.env.*.example
+
+# คลิปและภาพที่ส่งออกมาวางไว้ที่โฟลเดอร์หลักเพื่อเปิดดู (clip-1-*.mp4 · samples-style.jpg ฯลฯ)
+# เป็นไฟล์งาน ใหญ่หลายสิบ MB ต่อไฟล์ — git เก็บทุกเวอร์ชันไว้ตลอด repo จะบวมถาวร
+# ภาพ/คลิปที่ต้องขึ้น repo จริง (ไอคอน ภาพในเอกสาร) อยู่ใน assets/ docs/ อยู่แล้ว กฎนี้ไม่แตะ
+/*.mp4
+/*.mov
+/*.mkv
+/*.webm
+/*.gif
+/*.wav
+/*.mp3
+/*.m4a
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
