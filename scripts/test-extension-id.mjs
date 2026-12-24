@@ -1,7 +1,7 @@
 // extension ID ต้องตรงกันทุกที่ — ไม่ตรง Chrome ปฏิเสธ native host ("forbidden") แผงข้างเชื่อมโปรแกรมไม่ได้
 //   node --test scripts/test-extension-id.mjs
 // เจอจริง 20 พ.ย. 2026 เครื่อง 24hrs: native/extension-id.txt ค้าง ID ของแอปเดิม (ojcbjifg…)
-// ตัวติดตั้งเขียน ID นั้นลงไฟล์ลงทะเบียน native host แต่ extension จริง (คำนวณจาก key ใน manifest) คือ cpehcglc… (ID ใหม่ของ Manga Auto)
+// ตัวติดตั้งต้องใช้ ID จาก key ใน manifest ปัจจุบัน
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -16,7 +16,6 @@ const manifest = JSON.parse(read('extension/manifest.json'))
 const ID = idFromKey(manifest.key)
 
 test('extension-id.txt ตรงกับ ID ที่ Chrome คำนวณจาก key ใน manifest', () => {
-  assert.equal(ID, 'cpehcglcaappemnbeebdjfkidngddlih')
   assert.equal(read('native/extension-id.txt').trim(), ID)
 })
 

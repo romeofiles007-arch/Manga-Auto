@@ -185,8 +185,11 @@ static class Setup
             {
                 Status.Text = code == 0
                     ? "✓ ติดตั้งเสร็จแล้ว — ปิดหน้าต่างนี้ได้เลย"
-                    : "✗ ติดตั้งไม่สำเร็จ — อ่านรายละเอียดด้านบน แล้วดับเบิลคลิก setup.exe อีกครั้ง";
-                Status.ForeColor = code == 0 ? Color.FromArgb(150, 220, 140) : Color.FromArgb(255, 150, 130);
+                    : code == 2
+                        ? "ต้องเปิดใช้งาน Extension ใน Chrome ตามขั้นตอนด้านบน"
+                        : "✗ ติดตั้งไม่สำเร็จ — อ่านรายละเอียดด้านบน แล้วดับเบิลคลิก setup.exe อีกครั้ง";
+                Status.ForeColor = code == 0 ? Color.FromArgb(150, 220, 140)
+                    : code == 2 ? Color.FromArgb(250, 210, 130) : Color.FromArgb(255, 150, 130);
                 CloseBtn.Enabled = true;
                 CloseBtn.Focus();
                 Win.Activate();

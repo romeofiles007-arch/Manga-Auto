@@ -49,7 +49,7 @@ const SHORTCUT_NAME = 'Manga Auto.lnk'
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
 const option = (name) => args.find((a) => a.startsWith(`${name}=`))?.slice(name.length + 1)
-const quiet = flag('--quiet')
+const quiet = flag('--quiet') || Boolean(process.env.SSH_CONNECTION)
 const noWait = flag('--no-wait')
 const noDownload = flag('--no-download')
 
@@ -574,13 +574,16 @@ function copyToClipboard(text) {
   }
 }
 
-async function ensureExtension() {
+async function ensureExtension(items) {
   const label = 'Extension Manga Auto ใน Chrome'
   const chrome = chromeExe()
   if (!chrome) return report(label, false, 'ไม่พบ Google Chrome ในเครื่องนี้', 'ติดตั้ง Chrome จาก https://www.google.com/chrome แล้วดับเบิลคลิก setup.exe อีกครั้ง')
 
   let ext = loadedExtension()
   if (ext?.here && !ext.disabled) return report(label, true, 'โหลดไว้แล้ว')
+  if (!ext && items?.some((item) => ['poll-chatgpt', 'poll-flow'].includes(item.id) && item.status === 'ok')) {
+    return report(label, true, 'ยืนยันจากการเชื่อมต่อกับ Bridge')
+  }
 
   const steps = ext?.here && ext.disabled
     ? 'เปิดสวิตช์ของ Manga Auto ในหน้า chrome://extensions ให้เป็นสีน้ำเงิน'
@@ -874,22 +877,22 @@ if (!flag('--no-shortcut')) {
   }
 }
 
-step('Extension ใน Chrome')
-await ensureExtension()
-
 // รายการจำเป็นที่ bridge ตรวจ (ffmpeg, เสียงพากย์, Blueprint, พื้นที่ดิสก์ …) — ชุดเดียวกับหน้า "ตรวจความพร้อม"
-let machineMissing = []
+let items = null
 if (bridgeInfo) {
   step('ตรวจความพร้อมของเครื่อง')
-  const items = await machineChecklist(bridgeInfo)
+  items = await machineChecklist(bridgeInfo)
   if (items) {
-    machineMissing = items.filter((i) => i.need === 'required' && i.status === 'missing')
+    const machineMissing = items.filter((i) => i.need === 'required' && i.status === 'missing')
     for (const i of machineMissing) report(i.label, false, i.detail, i.fix?.text ?? '')
     if (!machineMissing.length) console.log('✓ ของในเครื่องครบทุกรายการที่จำเป็น')
   } else {
-    console.log('  (ถามรายการตรวจความพร้อมจากโปรแกรมไม่ได้ — ข้าม)')
+    report('รายการตรวจความพร้อมจาก Bridge', false, 'Bridge ไม่ส่งรายการตรวจความพร้อมกลับมา', 'ตรวจ bridge\\bridge.log แล้วรันตัวติดตั้งอีกครั้ง')
   }
 }
+
+step('Extension ใน Chrome')
+await ensureExtension(items)
 
 const failed = results.filter((r) => !r.ok)
 const onlyExtension = failed.length > 0 && failed.every((r) => r.label.startsWith('Extension'))
@@ -913,4 +916,4 @@ if (!failed.length) {
 }
 console.log(summary)
 popup(summary, failed.length ? (onlyExtension ? 'Warning' : 'Error') : 'Information')
-process.exit(failed.length && !onlyExtension ? 1 : 0)
+process.exit(onlyExtension ? 2 : failed.length ? 1 : 0)

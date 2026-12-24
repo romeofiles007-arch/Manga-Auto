@@ -7,13 +7,23 @@ cd /d "%~dp0"
 if not exist "%~dp0native\bootstrap.ps1" goto notextracted
 rem Prefer setup.exe: it shows progress in its own window with a Thai font (the console shows Thai as boxes
 rem on PCs whose system locale is not Thai, and clicking inside it pauses the install).
-if exist "%~dp0setup.exe" (
-  start "" /wait "%~dp0setup.exe" %*
-  exit /b %errorlevel%
-)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0native\bootstrap.ps1" %*
-if errorlevel 1 if not "%~1"=="--quiet" pause
+if /i "%~1"=="--quiet" goto console
+if defined SSH_CONNECTION goto console
+if not exist "%~dp0setup.exe" goto builddesktop
+start "" /wait "%~dp0setup.exe" %*
 exit /b %errorlevel%
+
+:builddesktop
+chcp 65001 >nul
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0native\bootstrap.ps1" --desktop %*
+exit /b %errorlevel%
+
+:console
+chcp 65001 >nul
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0native\bootstrap.ps1" %*
+set "setupExit=%errorlevel%"
+if not "%setupExit%"=="0" if /i not "%~1"=="--quiet" if not defined SSH_CONNECTION pause
+exit /b %setupExit%
 
 :notextracted
 rem Opened from inside the zip (Windows extracts only this one file) - tell the user to extract first.

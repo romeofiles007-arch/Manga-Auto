@@ -15,6 +15,8 @@ import { ROOT, loadConfig, ttsPython } from '../pipeline/lib/config.mjs'
 import { selectedVoice } from '../pipeline/lib/voices.mjs'
 import { edgePython } from '../pipeline/lib/cloud_tts.mjs'
 import { voiceStudioCatalog } from '../pipeline/lib/voice-studio.mjs'
+import { voxcpmInstalled, voxcpmVoices } from '../pipeline/lib/voxcpm.mjs'
+import { workerStatus } from '../pipeline/lib/tts_queue.mjs'
 import { hasKey } from '../pipeline/lib/env.mjs'
 
 const HF = join(homedir(), '.cache', 'huggingface', 'hub')
@@ -100,7 +102,7 @@ export async function checklist({ connected } = {}) {
   const packages = [['f5_tts_th', 'F5-TTS-THAI'], ['faster_whisper', 'Whisper'], ['edge_tts', 'Edge TTS'], ['torch', 'PyTorch']]
   const lacking = packages.filter(([dir]) => !sitePackage(dir)).map(([, name]) => name)
   // ระบบเสียงในเครื่อง (~5 GB + การ์ดจอ) จำเป็นเฉพาะเสียงของเราเอง — Edge มี Python + edge-tts แถมใน runtime/ ส่วน ElevenLabs/Gemini ใช้ key
-  const localVoice = !['edge', 'gemini', 'elevenlabs'].includes(config.tts.engine)
+  const localVoice = !['edge', 'gemini', 'elevenlabs', 'voice-studio', 'voxcpm'].includes(config.tts.engine)
   add({
     id: 'tts', group: 'เสียงพากย์', label: 'ระบบเสียงในเครื่อง (tts\\.venv)', need: localVoice ? 'required' : 'optional',
     status: venv && !lacking.length ? 'ok' : 'missing',
@@ -135,6 +137,20 @@ export async function checklist({ connected } = {}) {
     voiceOk = hasKey('ELEVENLABS_API_KEY') && !!el.voiceId
     voiceDetail = `ElevenLabs · ${el.voiceName || el.voiceId || 'ยังไม่ได้ใส่ Voice ID'}${hasKey('ELEVENLABS_API_KEY') ? '' : ' · ยังไม่มี API key'}`
     voiceFix = voiceOk ? null : { text: 'ใส่ API key และ Voice ID ของเสียงที่โคลนไว้ ในขั้นที่ 3 ของแผงข้าง', url: 'https://elevenlabs.io/app/settings/api-keys' }
+  } else if (engine === 'voxcpm') {
+    const { voice = 'my_voice', remote = false } = config.tts.voxcpm ?? {}
+    const profile = voxcpmVoices().find(({ id }) => id === voice)
+    const worker = remote ? workerStatus() : null
+    const available = remote ? worker.online : voxcpmInstalled()
+    voiceOk = Boolean(profile && (remote || available))
+    voiceDetail = !profile ? `ไม่พบคลิปเสียงต้นแบบของ ${voice}`
+      : remote ? `VoxCPM2 · ${profile.label} · ${available ? `เชื่อมกับ ${worker.name}` : 'รอเครื่องพากย์เปิด งานจะรอในคิว'}`
+        : `VoxCPM2 · ${profile.label}${available ? '' : ' · ยังไม่ได้ติดตั้ง VoxCPM2'}`
+    voiceFix = !profile ? { text: 'เลือกเสียงที่มีคลิปต้นแบบสำหรับ VoxCPM2 ในแผงข้าง' }
+      : !available ? { text: remote ? 'เปิด worker บนเครื่องพากย์' : 'รัน scripts\\setup-voxcpm.ps1 เพื่อติดตั้ง VoxCPM2' } : null
+    if (profile && remote && !available) {
+      add({ id: 'voice-worker', group: 'เสียงพากย์', label: 'เครื่องพากย์ข้ามเครื่อง', need: 'optional', status: 'warn', detail: voiceDetail, fix: voiceFix })
+    }
   } else if (engine === 'voice-studio') {
     const catalog = await voiceStudioCatalog()
     const profile = catalog.voices.find(({ id }) => id === config.tts.voiceStudio?.voice)

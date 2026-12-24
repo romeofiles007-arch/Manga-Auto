@@ -75,13 +75,32 @@ try {
     }
   }
 
-  & $node (Join-Path $root 'native\install.mjs') @args
+  $installArgs = @($args | Where-Object { $_ -ne '--desktop' })
+  if ($args -contains '--desktop' -and $installArgs -notcontains '--quiet' -and -not $env:SSH_CONNECTION) {
+    $setup = Join-Path $root 'setup.exe'
+    $build = Join-Path $root 'scripts\build-setup.mjs'
+    if (-not (Test-Path -LiteralPath $setup) -and (Test-Path -LiteralPath $build)) {
+      try { & $node $build } catch { Write-Warning $_.Exception.Message }
+    }
+    if (Test-Path -LiteralPath $setup) {
+      $start = @{ FilePath = $setup; Wait = $true; PassThru = $true }
+      if ($installArgs.Count) {
+        # Start-Process joins its arguments. Quote whitespace, quotes, and trailing backslashes for Windows.
+        $quoted = foreach ($arg in $installArgs) {
+          '"' + ($arg -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"'
+        }
+        $start.ArgumentList = $quoted -join ' '
+      }
+      exit (Start-Process @start).ExitCode
+    }
+  }
+  & $node (Join-Path $root 'native\install.mjs') @installArgs
   exit $LASTEXITCODE
 } catch {
   $msg = $_.Exception.Message
   Write-Host ''
   Write-Host "✗ ติดตั้งไม่สำเร็จ: $msg"
-  if ($args -notcontains '--quiet') {
+  if ($args -notcontains '--quiet' -and -not $env:SSH_CONNECTION) {
     Show-Popup ("ติดตั้งไม่สำเร็จ`n`n$msg`n`nตรวจว่าต่ออินเทอร์เน็ตอยู่ แล้วดับเบิลคลิก ติดตั้งครั้งแรก.bat อีกครั้ง")
   }
   exit 1

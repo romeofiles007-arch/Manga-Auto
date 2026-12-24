@@ -529,6 +529,7 @@ export function createUi({ jobs, enqueue, lastPoll, token, port, json, readBody,
           ? 'Imagine you could stop time for one second. Physicists say the moment you call now might not exist at all.'
           : 'ลองจินตนาการว่าคุณหยุดเวลาได้หนึ่งวินาที... นักฟิสิกส์บอกว่าสิ่งที่คุณเรียกว่า ตอนนี้ อาจไม่มีอยู่จริงเลย')
         const dir = join(ROOT, 'projects', '_previews')
+        mkdirSync(dir, { recursive: true })
         if (engine === 'voice-studio') {
           const name = `voice-studio-${randomUUID()}.wav`
           await synthVoiceStudio([{ index: 0, text: sample, out: join(dir, name) }], { voice: id, speed, language: language ?? loadConfig().script.language })
@@ -542,10 +543,10 @@ export function createUi({ jobs, enqueue, lastPoll, token, port, json, readBody,
           const config = loadConfig()
           const voxOptions = { voice: id, emotion, speed, cfg: config.tts.voxcpm?.cfg, steps: config.tts.voxcpm?.steps, eq: config.tts.voxcpm?.eq }
           if (engine === 'voxcpm-remote') {
-            // ส่งประโยคเดียวไปเครื่องพากย์ — โหลดโมเดล ~30–60 วิ + พากย์ไม่กี่วิ
+            // เผื่อเวลารอคิว โหลดโมเดล และตรวจเสียงด้วย Whisper รอบแรก
             const { ref, settings } = await voxcpmJobSettings(voxOptions)
             const segs = [{ index: 0, text: sample, out: file }]
-            await waitForJob(enqueueJob({ refWav: ref.wav, refText: ref.text, settings, segments: segs, label: 'ฟังตัวอย่าง' }), segs, { timeoutMs: 5 * 60_000 })
+            await waitForJob(enqueueJob({ refWav: ref.wav, refText: ref.text, settings, segments: segs, label: 'ฟังตัวอย่าง' }), segs, { timeoutMs: 10 * 60_000 })
           } else if (engine === 'voxcpm') await synthVoxcpm([{ index: 0, text: sample, out: file }], voxOptions)
           else await synthCloud(engine, [{ index: 0, text: sample, out: file }], { voice: id, model: config.tts[engine]?.model, emotion, speed }, () => {})
         }

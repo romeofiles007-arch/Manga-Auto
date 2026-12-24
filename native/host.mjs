@@ -179,6 +179,10 @@ async function ensure() {
       await new Promise((r) => setTimeout(r, 500))
     }
   }
+  const verified = await authed(port, '/ext-version', token)
+  if (verified.status !== 200 || !verified.body?.version) {
+    return { ok: false, error: `Bridge ตอบที่พอร์ต ${port} แต่ยืนยันตัวโปรแกรมไม่ได้ (HTTP ${verified.status}) — ดู bridge/bridge.log` }
+  }
   return { ok: true, port, token, url: `http://127.0.0.1:${port}/` }
 }
 
