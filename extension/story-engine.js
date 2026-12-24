@@ -231,7 +231,21 @@ export async function developStory({ ask, basePrompt, context, settings, diagnos
   let action = 'initial'
   let reviewActor = 'chatgpt'
   try {
-    for (let round = 0; round <= options.revisions; round++) {
+    for (let round = 0; ; round++) {
+      const roundsExhausted = round > options.revisions
+      const canReviewAnotherPlot = !roundsExhausted && report.calls + 5 <= options.maxCalls
+      const fallbackPlan = !plan && !report.drafts.length && !canReviewAnotherPlot && report.calls + 3 <= options.maxCalls
+        ? report.plans.filter((candidate) => candidate.clarity).sort((a, b) =>
+          b.clarity.score - a.clarity.score || a.clarity.issues.length - b.clarity.issues.length || b.round - a.round,
+        )[0]
+        : null
+      if (roundsExhausted && !fallbackPlan) break
+      if (fallbackPlan) {
+        plan = fallbackPlan
+        report.fallbackPlanRound = fallbackPlan.round
+        previous = null
+        publish(`ใช้พล็อตคะแนนสูงสุด ${fallbackPlan.clarity.score}/10 · แก้จุดที่พบระหว่างเขียนบท`, 'review')
+      }
       const needsPlan = !plan || action === 'replot'
       remainingPhases = needsPlan ? 5 : 3
       if (report.calls + remainingPhases > options.maxCalls) break
@@ -263,10 +277,13 @@ export async function developStory({ ask, basePrompt, context, settings, diagnos
         rewrite: 'สร้างลำดับเหตุและผลใหม่ให้แก้จุดวิกฤต แล้วเขียนใหม่ทั้งบท', replot: 'ใช้พล็อตใหม่ที่ส่งมา ทิ้งทางออกและตอนจบเก่า',
         simplify: 'ตัดเหตุการณ์ย่อย ลดกฎและตัวละครที่มีไว้บอกข้อมูล ทำให้การกระทำส่งผลตรงไปยังตอนจบ เก็บอารมณ์และสิ่งที่ตัวเอกต้องเลือก งดอธิบายยืดเพื่ออุดช่องว่าง และระวังไม่ให้เกิดช่องโหว่ใหม่',
       }[action]
+      const plotCorrections = fallbackPlan
+        ? `นำพล็อตนี้ไปเขียนบทโดยแก้ความคลุมเครือที่ผู้ตรวจระบุให้เห็นชัดในตัวบท: ${asData(fallbackPlan.clarity)}\n`
+        : ''
       reviewActor = 'chatgpt'
-      const raw = await request(`${basePrompt}\n\n${directive}\nแผนที่เลือก (ข้อมูลสำหรับเขียนบท): ${asData({ chosen, character: plan.character, beats: plan.beats })}\n${previous ? `บทก่อนและผลตรวจ: ${asData(previous)}\n` : ''}ส่งเฉพาะบทพากย์ฉบับเต็ม ห้ามพิมพ์แผนหรือรายงาน`, round ? `แก้บทมังงะ รอบ ${round}` : 'เขียนบทมังงะ')
+      const raw = await request(`${basePrompt}\n\n${directive}\nแผนที่เลือก (ข้อมูลสำหรับเขียนบท): ${asData({ chosen, character: plan.character, beats: plan.beats })}\n${plotCorrections}${previous ? `บทก่อนและผลตรวจ: ${asData(previous)}\n` : ''}ส่งเฉพาะบทพากย์ฉบับเต็ม ห้ามพิมพ์แผนหรือรายงาน`, report.drafts.length ? `แก้บทมังงะ รอบ ${round}` : 'เขียนบทมังงะ')
       const check = narrationCheck(raw, { ...context, diagnose })
-      const draft = { round, action, narration: check.script, minutes: check.minutes, critical: [...check.critical, 'ยังไม่มีผลตรวจรับรองบท'], review: null, viewer: null, clarityProblems: [], planRound: report.plans.at(-1).round }
+      const draft = { round, action, narration: check.script, minutes: check.minutes, critical: [...check.critical, 'ยังไม่มีผลตรวจรับรองบท'], review: null, viewer: null, clarityProblems: [], planRound: fallbackPlan?.round ?? report.plans.at(-1).round }
       report.drafts.push(draft)
       report.best = chooseBest(report.drafts, context.targetMinutes)
       if (check.script) {
@@ -298,6 +315,7 @@ export async function developStory({ ask, basePrompt, context, settings, diagnos
         previous.durationFix = 'เพิ่มฉากที่แสดงการลองแก้และผลของการตัดสินใจ งดเติมคำอธิบายหรือเหตุการณ์ที่ไม่ส่งผลต่อปม'
       }
       publish('บทต้องปรับ', reviewActor)
+      if (fallbackPlan) break
     }
   } catch (error) {
     report.error = error.message

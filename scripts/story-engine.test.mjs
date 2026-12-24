@@ -192,3 +192,32 @@ test('ผู้ชมที่ต้องเดาจากนอกบทบ�
   assert.match(r.report.drafts[0].critical[0], /ข้อมูลสำคัญจากนอกบท/)
   assert.doesNotMatch(firstTimeViewerPrompt(f.narration), /โจทย์|พล็อตที่เลือก/)
 })
+
+test('ตรวจพล็อตครบแปดคำขอแล้วนำพล็อตคะแนนสูงสุดไปเขียนบท', async () => {
+  const [title, opening] = scenes[1]
+  const f = fixture(title, opening)
+  const selectedOpening = 'พล็อตที่ได้คะแนนสูงสุดและมีข้อแก้น้อยที่สุด'
+  const selectedIssue = 'ระบุปลายทางของแผนที่ให้ชัดเจน'
+  const plans = [
+    planReply('พล็อตแรก'), plotReply(8, ['ปรับตอนจบ']),
+    planReply('พล็อตคะแนนสูงแต่มีข้อแก้หลายจุด'), plotReply(8.5, ['ปรับตอนจบ', 'แก้กฎของแผนที่']),
+    planReply(selectedOpening), plotReply(8.5, [selectedIssue]),
+    planReply('พล็อตสุดท้าย'), plotReply(7.5, ['ปูแรงจูงใจ']),
+  ]
+  for (const approved of [true, false]) {
+    const prompts = []
+    const replies = [...plans, ...draftReplies(opening, f.narration, approved ? 9 : 8)]
+    const r = await developStory({ ...f, ask: async (prompt) => {
+      prompts.push(prompt)
+      return replies.shift()
+    } })
+    assert.equal(r.report.calls, 11)
+    assert.equal(r.report.plans.length, 4)
+    assert.equal(r.report.fallbackPlanRound, 2)
+    assert.equal(r.report.drafts[0].planRound, 2)
+    assert.ok(prompts[8].includes(selectedOpening))
+    assert.ok(prompts[8].includes(selectedIssue))
+    assert.equal(r.report.status, approved ? 'approved' : 'needs_review')
+    assert.equal(r.script, approved ? f.narration : null)
+  }
+})

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Manga Auto",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "description": "ผลิตมังงะญี่ปุ่นอัตโนมัติด้วย ChatGPT, Google Flow และโปรแกรมตัดต่อในเครื่อง",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxZ/cWAd55L9aNzyjdpnfQhenAaIDboINOsZJwzE38jDeWJ0FKcNt/ssqzfash9CGmjpLBJveLf3Ded0EXqhlahKRqFqI2owrCRPRefY/HCA9TWueX70/QSBVr0spw7lbYJy4+I6VvLxiehMEjrjk2nN+tS8o3zF/HDC5zzBEImEq9yQvAse00rud0WvLmat74EPw5rowFj2XfryqrX+4XuRrzHEFCKVzmyw24g0PF9DlIpHtwDw3gMrTbZgLJ29LBX6nBb/xDP8cbGaUNWdiTFqXjPQ/eDy2MDc5xwYQvdah+OsRb0BNiNdHZGJDtZKhsg5h3BMGHNHq2rvvnQraXwIDAQAB",
   "permissions": [

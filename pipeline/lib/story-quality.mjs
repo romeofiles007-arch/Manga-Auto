@@ -14,9 +14,14 @@ const headAndTail = (script) => [script.slice(0, 380), script.slice(-480)]
 const reportName = 'story-quality.json'
 
 export function storyReviewFailure(report) {
-  const plot = report.plans.at(-1)
+  const plot = report.plans.find((candidate) => candidate.round === report.fallbackPlanRound) ?? report.plans.at(-1)
   if (report.status === 'request_failed') return `${report.failedPhase} · ขอคำตอบไม่สำเร็จ · ${report.error}`
-  const reason = report.error ?? report.drafts.at(-1)?.critical[0] ?? plot?.clarity?.issues[0] ??
+  const draft = report.drafts.at(-1)
+  const score = draft?.review?.score
+  const lowScore = score != null && score < report.options?.threshold
+    ? `บทได้ ${score}/100 ต่ำกว่าเกณฑ์ ${report.options.threshold}/100`
+    : null
+  const reason = report.error ?? draft?.critical[0] ?? lowScore ?? plot?.clarity?.issues[0] ??
     (plot?.clarity ? `ความชัดเจนของพล็อต ${plot.clarity.score}/10 · ${plot.clarity.summary}` : 'ผลตรวจพล็อตหรือบทไม่ครบ')
   return `Needs Review · ${reason}`
 }

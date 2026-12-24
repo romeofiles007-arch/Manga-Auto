@@ -325,21 +325,14 @@ async function runJob(job, agent) {
 
   // ChatGPT: แชตใหม่ = โหลดหน้าแรกใหม่ (แบบเดียวกับแผงข้าง) — กดปุ่ม New chat จาก content script ไม่ได้ผลกับหน้ารุ่นใหม่ (ต.ค. 2026)
   // โหลดจากตรงนี้ก่อนส่งงาน เพราะถ้าให้ content script โหลดหน้าเอง ตัวมันจะหายไปกลางงาน
-  if ((agent === 'chatgpt' || agent === 'gemini') && job.kind === 'prompt' && job.payload.newChat !== false) {
-    // Gemini: แท็บต้องอยู่หน้าสุดของหน้าต่าง — แท็บที่ซ่อนอยู่ส่งข้อความได้แต่ไม่วาดคำตอบ (ทดสอบ 29 พ.ย. 2026 รอเกิน 5 นาที)
-    await chrome.tabs.update(tab.id, { url: AGENTS[agent].match, ...(agent === 'gemini' && { active: true }) })
-    await new Promise((resolve) => {
-      const listener = (id, info) => {
-        if (id === tab.id && info.status === 'complete') {
-          chrome.tabs.onUpdated.removeListener(listener)
-          resolve()
-        }
-      }
-      chrome.tabs.onUpdated.addListener(listener)
-      setTimeout(resolve, 30_000)
-    })
-    await new Promise((r) => setTimeout(r, 2500)) // หน้า SPA render ช่องพิมพ์ต่ออีกนิด
-    await reloadIfTranslated(tab.id, AGENTS[agent].match, 2500)
+  if ((agent === 'chatgpt' || agent === 'gemini') && job.kind === 'prompt') {
+    // Keep the existing writer tab visible while the page handles the prompt.
+    if (job.payload.newChat !== false) {
+      await loadInTab(tab.id, AGENTS[agent].match, 2500)
+      await reloadIfTranslated(tab.id, AGENTS[agent].match, 2500)
+    } else if (!tab.active) {
+      await chrome.tabs.update(tab.id, { active: true })
+    }
   }
 
   const response = await chrome.tabs.sendMessage(tab.id, { type: 'RUN_JOB', job }).catch(async (err) => {
