@@ -432,9 +432,20 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     })
     try {
       if (job.kind !== 'prompt') throw new Error(`ChatGPT ไม่รู้จักงาน: ${job.kind}`)
+      const { storyChat } = job.payload
+      if (storyChat?.url) {
+        const expected = new URL(storyChat.url)
+        await waitFor(() => location.pathname.replace(/\/$/, '') === expected.pathname, { timeout: 10_000, label: 'แชตเดิมของบทมังงะ' })
+      }
       const text = await runPrompt(job.payload.prompt, job.payload)
       // ส่งผลเองผ่าน RESULT (ลองซ้ำจนได้) — ไม่พึ่ง sendResponse เพราะ service worker อาจถูกปิดไปแล้วระหว่างรอ
-      await toBridge('RESULT', { id: job.id, text })
+      const meta = storyChat ? {
+        storyChatUrl: await waitFor(() => {
+          const match = /^\/c\/([a-z\d-]+)\/?$/i.exec(location.pathname)
+          return match ? `https://chatgpt.com/c/${match[1]}` : null
+        }, { timeout: 8_000, label: 'ลิงก์แชตสำหรับเขียนบทต่อ' }),
+      } : null
+      await toBridge('RESULT', { id: job.id, text, ...(meta && { meta }) })
       sendResponse({ ok: true })
     } catch (err) {
       // หน้าถูก Chrome แปลอยู่ (คลาส translated-ltr/rtl) → บอกสาเหตุนี้ก่อน เพราะชื่อปุ่มเปลี่ยนจนหาไม่เจอ

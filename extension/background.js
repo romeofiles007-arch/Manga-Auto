@@ -10,7 +10,7 @@ const NATIVE_HOST = 'com.mangaauto.bridge'
 import { preferredFlowTab, flowHomeUrl, flowJobNavigation } from './flow-navigation.js'
 import { switchFlowAccount, inspectFlowAccounts, flowIdentity } from './flow-account-switch.js'
 import { insertTikTokCaption } from './tiktok-caption.js'
-import { preferredChatTab, preferredGeminiTab } from './chat-tabs.js'
+import { preferredChatTab, preferredGeminiTab, storyChatUrl } from './chat-tabs.js'
 
 const AGENTS = {
   chatgpt: { match: 'https://chatgpt.com/', pattern: ['https://chatgpt.com/*', 'https://chat.openai.com/*'], key: 'chatTabId' },
@@ -68,7 +68,7 @@ async function setStatus(text) {
  * เลขแท็บเก็บใน storage.session ร่วมกับแผงข้าง (chatTabId / flowTabId)
  */
 const opening = {} // agent → Promise ระหว่างเปิดแท็บใหม่ กันเปิดซ้อนสองแท็บ
-async function ensureTab(agent) {
+async function ensureTab(agent, conversation = null) {
   const { pattern, match, key } = AGENTS[agent]
   const tabs = await chrome.tabs.query({ url: pattern })
   const { [key]: savedId } = await chrome.storage.session.get(key)
@@ -76,7 +76,7 @@ async function ensureTab(agent) {
   // ChatGPT / Gemini / Flow: ใช้แท็บที่เปิดอยู่แล้วก่อน ไม่เปิดใหม่ทุกครั้งที่ส่วนขยายรีโหลด
   // (ผู้ใช้สั่ง 23 พ.ย. 2026 — ChatGPT ก่อน แล้วขยายมาที่ Google: "ไม่ต้องเรียกหน้าต่างใหม่ ถ้ามีเปิดไว้อยู่แล้ว")
   const existing = agent === 'flow' ? preferredFlowTab(tabs, savedId)
-    : agent === 'chatgpt' ? preferredChatTab(tabs, savedId)
+    : agent === 'chatgpt' ? tabs.find((t) => conversation && !t.discarded && storyChatUrl(t.url) === conversation) ?? preferredChatTab(tabs, savedId)
       : agent === 'gemini' ? preferredGeminiTab(tabs, savedId)
         : tabs.find((t) => t.id === savedId)
   if (existing) {
@@ -274,7 +274,10 @@ async function runJob(job, agent) {
   const freshTikTokPost = agent === 'tiktok' && job.kind === 'tiktok-post'
   // งาน TikTok รับทีละงาน → แท็บโพสต์ของรอบก่อนๆ ที่ยังเปิดอยู่เป็นของเก่าทั้งหมด ปิดก่อนเปิดใหม่
   if (freshTikTokPost) await closeFreshTikTokTabs()
-  const tab = freshTikTokPost ? await openTab(AGENTS.tiktok.match, AGENTS.tiktok.key) : await ensureTab(agent)
+  const savedStoryChat = agent === 'chatgpt' && job.payload.storyChat?.url
+  const conversation = savedStoryChat ? storyChatUrl(savedStoryChat) : null
+  if (savedStoryChat && !conversation) throw new Error('ลิงก์แชตเดิมของบทมังงะไม่ถูกต้อง')
+  const tab = freshTikTokPost ? await openTab(AGENTS.tiktok.match, AGENTS.tiktok.key) : await ensureTab(agent, conversation)
   if (freshTikTokPost) {
     const { freshTikTokTabs = [] } = await chrome.storage.local.get('freshTikTokTabs')
     await chrome.storage.local.set({ freshTikTokTabs: [...freshTikTokTabs, tab.id].slice(-20) })
@@ -327,7 +330,12 @@ async function runJob(job, agent) {
   // โหลดจากตรงนี้ก่อนส่งงาน เพราะถ้าให้ content script โหลดหน้าเอง ตัวมันจะหายไปกลางงาน
   if ((agent === 'chatgpt' || agent === 'gemini') && job.kind === 'prompt') {
     // Keep the existing writer tab visible while the page handles the prompt.
-    if (job.payload.newChat !== false) {
+    if (conversation) {
+      if (storyChatUrl(tab.url) !== conversation || tab.discarded) await loadInTab(tab.id, conversation, 2500)
+      else if (!tab.active) await chrome.tabs.update(tab.id, { active: true })
+      await reloadIfTranslated(tab.id, conversation, 2500)
+      job = { ...job, payload: { ...job.payload, newChat: false, storyChat: { url: conversation } } }
+    } else if (job.payload.newChat !== false) {
       await loadInTab(tab.id, AGENTS[agent].match, 2500)
       await reloadIfTranslated(tab.id, AGENTS[agent].match, 2500)
     } else if (!tab.active) {

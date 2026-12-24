@@ -370,7 +370,7 @@ const writer = (() => {
   let gemini = altWriter()
   return {
     get name() { return gemini ? gemini.name : 'ChatGPT' },
-    async ask(prompt, label, { newChat = true, timeoutMs, bounded = false, storyActor } = {}) {
+    async ask(prompt, label, { newChat = true, timeoutMs, bounded = false, storyActor, storyChat } = {}) {
       if (gemini) {
         try {
           return await gemini.ask(prompt, { newChat, label, timeoutMs, storyActor, tries: bounded ? 1 : 2 })
@@ -381,8 +381,8 @@ const writer = (() => {
         }
       }
       if (bounded) {
-        const result = await runJob({ agent: 'chatgpt', kind: 'prompt', label, payload: { prompt, newChat, storyActor }, timeoutMs })
-        return result?.text ?? ''
+        const result = await runJob({ agent: 'chatgpt', kind: 'prompt', label, payload: { prompt, newChat, storyActor, ...(storyChat && { storyChat }) }, timeoutMs })
+        return storyChat ? result : result?.text ?? ''
       }
       return askChatGPT(prompt, label, { newChat, timeoutMs })
     },
@@ -456,7 +456,7 @@ async function scriptDepartment() {
   save()
   for (const t of useLines(state.analysis, 'script')) console.log(`   ${t}`)
   const result = await produceStory(config, title, profile, {
-    ask: (prompt, phase, storyActor) => writer.ask(prompt, phase, { timeoutMs: 4 * 60_000, bounded: true, storyActor }),
+    ask: (prompt, phase, storyActor, storyChat) => writer.ask(prompt, phase, { timeoutMs: 4 * 60_000, bounded: true, storyActor, storyChat }),
     onProgress(report) {
       const detail = report.drafts.at(-1)?.review
       dept('script', {

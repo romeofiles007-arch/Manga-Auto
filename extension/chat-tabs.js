@@ -19,5 +19,14 @@ export const CHAT_HOSTS = ['chatgpt.com', 'chat.openai.com']
 export const GEMINI_HOSTS = ['gemini.google.com']
 export const FLOW_HOSTS = ['flow.google.com']
 
+export function storyChatUrl(value) {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:' || url.port || url.username || url.password || !CHAT_HOSTS.includes(url.hostname)) return null
+    const match = /^\/c\/([a-z\d-]+)\/?$/i.exec(url.pathname)
+    return match ? `https://chatgpt.com/c/${match[1]}` : null
+  } catch { return null }
+}
+
 export const preferredChatTab = (tabs, savedId) => preferredSiteTab(tabs, savedId, CHAT_HOSTS)
 export const preferredGeminiTab = (tabs, savedId) => preferredSiteTab(tabs, savedId, GEMINI_HOSTS)

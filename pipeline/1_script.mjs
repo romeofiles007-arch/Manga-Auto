@@ -49,18 +49,18 @@ if (config.script.provider !== 'chatgpt-extension') {
   process.exit(1)
 }
 
-async function ask(prompt, label, timeoutMs = 20 * 60_000, storyActor) {
+async function ask(prompt, label, timeoutMs = 20 * 60_000, storyActor, storyChat) {
   await requireBridge()
   console.log(`ส่งงานให้ ChatGPT (${label}) — ดูเบราว์เซอร์ได้เลย`)
   const result = await runJob({
     agent: 'chatgpt',
     kind: 'prompt',
-    payload: { prompt, newChat: true, outDir: join(ROOT, 'projects'), storyRunId: process.env.MANGA_STORY_RUN_ID, storyActor },
+    payload: { prompt, newChat: true, outDir: join(ROOT, 'projects'), storyRunId: process.env.MANGA_STORY_RUN_ID, storyActor, ...(storyChat && { storyChat }) },
     label,
     timeoutMs,
   })
   if (!result.text) throw new Error('ChatGPT ไม่ได้ส่งข้อความกลับมา')
-  return result.text
+  return storyChat ? result : result.text
 }
 
 const LANG_NAME = { th: 'ไทย', en: 'อังกฤษ' }
@@ -107,7 +107,7 @@ if (command === 'topics') {
   const profile = await ensureProfile(slugify(title), { title, genre: config.script.genre })
   process.env.CARTOON_USAGE_FILE ??= join(ROOT, 'projects', slugify(title), 'usage.json')
   const result = await produceStory(config, title, profile, {
-    ask: (prompt, label, actor) => ask(prompt, label, 4 * 60_000, actor),
+    ask: (prompt, label, actor, storyChat) => ask(prompt, label, 4 * 60_000, actor, storyChat),
     onProgress(report) {
       if (process.env.MANGA_STORY_RUN_ID) console.log(`@@story-actor ${report.actor}`)
       console.log(`${report.phase} · ${report.calls}/${report.options.maxCalls} คำขอ`)

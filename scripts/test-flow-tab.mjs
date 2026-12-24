@@ -8,7 +8,7 @@ import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import * as flowNavigation from '../extension/flow-navigation.js'
 import { insertTikTokCaption } from '../extension/tiktok-caption.js'
-import { preferredChatTab, preferredGeminiTab } from '../extension/chat-tabs.js'
+import { preferredChatTab, preferredGeminiTab, storyChatUrl } from '../extension/chat-tabs.js'
 
 const EXT = join(fileURLToPath(new URL('..', import.meta.url)), 'extension')
 const bgSource = readFileSync(join(EXT, 'background.js'), 'utf8')
@@ -63,7 +63,7 @@ function makeChrome({ tabs, windows, focused, session = {}, translated = false }
 
 function loadBackground(env) {
   const { chrome, calls } = makeChrome(env)
-  const ctx = vm.createContext({ ...flowNavigation, insertTikTokCaption, preferredChatTab, preferredGeminiTab, chrome, console: { log() {}, warn() {} }, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, URL, fetch: async () => ({ ok: false, status: 500 }) })
+  const ctx = vm.createContext({ ...flowNavigation, insertTikTokCaption, preferredChatTab, preferredGeminiTab, storyChatUrl, chrome, console: { log() {}, warn() {} }, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, URL, fetch: async () => ({ ok: false, status: 500 }) })
   vm.runInContext(bgSource.replace(/^import \{[^\n]+\} from '\.\/(?:flow-(?:navigation|account-switch)|tiktok-caption|chat-tabs)\.js'\r?\n/gm, ''), ctx)
   return { ctx, calls }
 }
@@ -266,3 +266,26 @@ await test('ensureTab: Gemini และ Flow ใช้แท็บที่เ�
 
 
 console.log(`\nผ่าน ${passed} ข้อ`)
+
+await test('เขียนบทต่อใน ChatGPT: เลือกแท็บแชตเดิมและไม่สั่งเปิดแชตใหม่', async () => {
+  const url = 'https://chatgpt.com/c/517bd834-47ee-45ad-8094-4e4339962760'
+  const tabs = [{ id: 43, windowId: 1, url: 'https://chatgpt.com/' }, { id: 42, windowId: 1, url, active: true }]
+  const { ctx, calls } = loadBackground({ tabs, windows: [{ id: 1 }], focused: 1, session: { chatTabId: 43 } })
+  await ctx.runJob({ id: 'chapter', kind: 'prompt', payload: { prompt: 'ต่อบท', newChat: true, storyChat: { url } } }, 'chatgpt')
+  const [tabId, message] = args(calls, 'tabs.sendMessage')
+  assert.equal(tabId, 42)
+  assert.equal(message.job.payload.newChat, false)
+  assert.equal(message.job.payload.storyChat.url, url)
+  assert.ok(!names(calls).includes('tabs.update'))
+  assert.ok(!names(calls).includes('tabs.create'))
+})
+
+await test('ถ้าแชตเดิมปิดไปแล้ว ให้เปิด URL เดิมแทนหน้าแชตใหม่', async () => {
+  const url = 'https://chatgpt.com/c/517bd834-47ee-45ad-8094-4e4339962760'
+  const tabs = [{ id: 43, windowId: 1, url: 'https://chatgpt.com/' }]
+  const { ctx, calls } = loadBackground({ tabs, windows: [{ id: 1 }], focused: 1 })
+  await ctx.runJob({ id: 'chapter', kind: 'prompt', payload: { prompt: 'ต่อบท', storyChat: { url } } }, 'chatgpt')
+  assert.deepEqual(args(calls, 'tabs.update'), [43, { url, active: true }])
+  assert.equal(args(calls, 'tabs.sendMessage')[1].job.payload.newChat, false)
+  assert.equal(storyChatUrl('https://chatgpt.com.invalid/c/fake'), null)
+})
