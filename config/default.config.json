@@ -6,7 +6,7 @@
       "chatgpt-extension"
     ],
     "model": "claude-opus-5",
-    "targetMinutes": 2.5,
+    "targetMinutes": 1.5,
     "wordsPerMinute": 150,
     "language": "th",
     "_language": "ภาษาของ narration ที่จะเอาไปพากย์ — th | en",
