@@ -23,12 +23,12 @@ test('ส่งของที่ต้องใช้', () => {
 
 test('ตัวอัปเดตใช้ repo mangaauto ไม่ใช่ china', () => {
   const repo = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).repository.url
-  assert.equal(repo, 'https://github.com/romeofiles007-arch/mangaauto')
-  assert.equal(githubRepoUrl('git@github.com:romeofiles007-arch/mangaauto.git'), repo)
+  assert.equal(githubRepoUrl(repo), 'https://github.com/romeofiles007-arch/Manga-Auto')
+  assert.equal(githubRepoUrl('git@github.com:romeofiles007-arch/Manga-Auto.git'), githubRepoUrl(repo))
 })
 
 test('zip จาก GitHub ไม่มี setup.exe (ไม่ขึ้น git) — ตัวอัปเดตต้องไม่ถือเป็นของขาด', () => {
-  const files = { 'native/install.mjs': 1, 'native/host.mjs': 1, 'native/extension-id.txt': 1 }
+  const files = { 'native/install.mjs': 1, 'native/update-source.mjs': 1, 'native/host.mjs': 1, 'native/extension-id.txt': 1, 'bridge/update-text.js': 1 }
   const read = (f) => (files[f] ? Buffer.from('x') : null)
   assert.ok(installerProblems(read).some((p) => /setup\.exe/.test(p)), 'ตอนสร้างแพ็กเกจยังต้องมี setup.exe')
   assert.ok(!installerProblems(read, { requireSetupExe: false }).some((p) => /setup\.exe/.test(p)))

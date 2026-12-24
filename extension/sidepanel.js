@@ -3983,10 +3983,10 @@ function renderUpdate() {
   }
   banner.hidden = !gitUpdate?.available
   if (banner.hidden) return
-  $('updateTitle').textContent = `🔔 มีอัปเดตใหม่ ${gitUpdate.behind} รายการบน GitHub`
+  $('updateTitle').textContent = `🔔 มีอัปเดตใหม่ ${gitUpdate.behind} รายการ`
   const working = busy || localBusy() || gitUpdate.applying
   const notes = [...(gitUpdate.notes ?? [])]
-  if (gitUpdate.ahead) notes.unshift(`เครื่องนี้มีงาน ${gitUpdate.ahead} commit ที่ยังไม่ได้ส่งขึ้น GitHub — ต้อง push ก่อนจึงอัปเดตได้`)
+  if (gitUpdate.ahead) notes.unshift(`เครื่องนี้มีการแก้ไข ${gitUpdate.ahead} รายการที่ยังไม่ได้เผยแพร่ — ให้ผู้ดูแลตรวจสอบก่อนอัปเดต`)
   else if (working) notes.unshift('กำลังทำงานอยู่ — กดอัปเดตได้เมื่อทำคลิปเสร็จหรือกดหยุด')
   if (gitUpdate.dirty?.length) notes.push(`การตั้งค่าที่แก้ไว้ในเครื่อง (${gitUpdate.dirty.length} ไฟล์) จะถูกเก็บไว้ให้ ไม่หาย`)
   $('updateNote').textContent = notes.join(' · ')
@@ -4016,7 +4016,7 @@ async function loadUpdate(action) {
 
 $('checkUpdate').addEventListener('click', async () => {
   $('checkUpdate').disabled = true
-  setStatus('projectsStatus', 'กำลังตรวจอัปเดตจาก GitHub…', 'busy')
+  setStatus('projectsStatus', 'กำลังตรวจอัปเดต…', 'busy')
   try {
     const u = await loadUpdate('check')
     if (u.error) setStatus('projectsStatus', u.error, 'error')
@@ -4025,7 +4025,7 @@ $('checkUpdate').addEventListener('click', async () => {
       // บอกรุ่นที่อยู่ในเครื่องด้วย — กดตรวจแล้วเห็นว่าเป็นรุ่นไหน ไม่ใช่แค่ "ไม่เจออัปเดต"
       const v = versionInfo()
       const where = v.stale ? ` · ${STALE_NOTE(v)}` : ` (${v.label})`
-      setStatus('projectsStatus', u.ahead ? `เป็นรุ่นล่าสุดแล้ว${where} — เครื่องนี้นำหน้า GitHub ${u.ahead} commit ที่ยังไม่ได้ push` : `เป็นรุ่นล่าสุดแล้ว ✓${where}`, 'ok')
+      setStatus('projectsStatus', u.ahead ? `เป็นรุ่นล่าสุดแล้ว${where} — เครื่องนี้มีการแก้ไขที่ยังไม่ได้เผยแพร่ ${u.ahead} รายการ` : `เป็นรุ่นล่าสุดแล้ว ✓${where}`, 'ok')
     }
   } catch (err) {
     setStatus('projectsStatus', err.message, 'error')
@@ -4044,7 +4044,7 @@ $('reloadExt').addEventListener('click', () => {
 
 $('applyUpdate').addEventListener('click', async () => {
   $('applyUpdate').disabled = true
-  $('updateNote').textContent = 'กำลังดึงอัปเดตจาก GitHub…'
+  $('updateNote').textContent = 'กำลังดาวน์โหลดอัปเดต…'
   try {
     const app = await localApp()
     const count = gitUpdate?.behind ?? 0

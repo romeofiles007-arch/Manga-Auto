@@ -15,6 +15,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ROOT } from '../pipeline/lib/config.mjs'
 import { createPackageUpdater, busyMessage } from './update-package.js'
+import { publicUpdateText } from './update-text.js'
 
 const CHECK_EVERY_MS = 30 * 60_000
 const FIRST_CHECK_MS = 20_000
@@ -36,11 +37,11 @@ function git(cwd, args, { timeout = 60_000 } = {}) {
 
 /** ข้อความ git ภาษาอังกฤษ → สาเหตุที่ผู้ใช้แก้ได้ */
 function explain(stderr) {
-  if (/could not resolve host|unable to access|timed out|network/i.test(stderr)) return 'ต่อ GitHub ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่'
-  if (/authentication|could not read username|permission denied|403/i.test(stderr)) return 'GitHub ไม่ให้เข้าถึง repo (ต้องล็อกอิน หรือ repo ถูกปิดเป็น private)'
+  if (/could not resolve host|unable to access|timed out|network/i.test(stderr)) return 'ติดต่อเซิร์ฟเวอร์อัปเดตไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่'
+  if (/authentication|could not read username|permission denied|403/i.test(stderr)) return 'เข้าถึงแหล่งอัปเดตไม่ได้ — ตรวจสิทธิ์การเข้าถึง'
   if (/would be overwritten|conflict/i.test(stderr)) return 'ไฟล์ที่แก้ไว้ในเครื่องชนกับไฟล์ในอัปเดต — ระบบไม่ได้เปลี่ยนอะไร ให้คนที่ดูแลโค้ดช่วยรวมให้'
-  if (/not possible to fast-forward|diverg/i.test(stderr)) return 'โค้ดในเครื่องแยกทางกับ GitHub — อัปเดตอัตโนมัติไม่ได้'
-  return stderr.split(/\r?\n/).filter(Boolean).pop() ?? 'git ล้มเหลว'
+  if (/not possible to fast-forward|diverg/i.test(stderr)) return 'รุ่นในเครื่องมีการเปลี่ยนแปลงที่รวมกับรุ่นล่าสุดไม่ได้'
+  return publicUpdateText(stderr.split(/\r?\n/).filter(Boolean).pop() ?? 'อัปเดตไม่สำเร็จ')
 }
 
 /** ไฟล์ในอัปเดตที่ต้องทำอะไรเพิ่มหลังดึง — บอกล่วงหน้าบนปุ่มอัปเดต */
@@ -81,13 +82,13 @@ export function createUpdater({ log, busy, cwd = ROOT, schedule = true }) {
       try { version = JSON.parse(readFileSync(join(cwd, 'VERSION.json'), 'utf8')) } catch {}
       return snapshot(version
         ? `ติดตั้งจากแพ็กเกจ (รุ่น ${version.commit}) — อัปเดตโดยขอแพ็กเกจรุ่นใหม่ ดับเบิลคลิก ปิดโปรแกรม.bat แล้ววางทับโฟลเดอร์เดิม (การตั้งค่าไม่หาย)`
-        : 'โฟลเดอร์นี้ไม่ได้ติดตั้งด้วย git (คัดลอกมาเป็นไฟล์) — อัปเดตอัตโนมัติไม่ได้ ดาวน์โหลดใหม่จาก GitHub แทน')
+        : 'ยังไม่ได้ตั้งค่าการอัปเดต — รันตัวติดตั้งอีกครั้งเพื่อเปิดใช้')
     }
     if (state.checking || state.applying) return snapshot()
     state.checking = true
     try {
       const upstream = await run(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'])
-      if (!upstream.ok) return snapshot('สาขานี้ไม่ได้ผูกกับ GitHub (ไม่มี upstream)')
+      if (!upstream.ok) return snapshot('การติดตั้งนี้ยังไม่ได้เลือกช่องทางอัปเดต')
       state.upstream = upstream.stdout
       state.branch = (await run(['rev-parse', '--abbrev-ref', 'HEAD'])).stdout
       const [remote, ...rest] = state.upstream.split('/')
@@ -102,7 +103,7 @@ export function createUpdater({ log, busy, cwd = ROOT, schedule = true }) {
         : ''
       state.commits = history ? history.split(/\r?\n/).map((l) => {
         const [sha, date, author, ...subject] = l.split('\t')
-        return { sha, date, author, subject: subject.join('\t') }
+        return { sha, date, author: publicUpdateText(author), subject: publicUpdateText(subject.join('\t')) }
       }) : []
       state.files = state.behind ? (await run(['diff', '--name-only', 'HEAD', '@{u}'])).stdout.split(/\r?\n/).filter(Boolean) : []
       state.notes = followUps(state.files)
@@ -120,7 +121,7 @@ export function createUpdater({ log, busy, cwd = ROOT, schedule = true }) {
     await check()
     if (state.error) throw new Error(state.error)
     if (!state.behind) return snapshot()
-    if (state.ahead) throw new Error(`เครื่องนี้มีงาน ${state.ahead} commit ที่ยังไม่ได้ส่งขึ้น GitHub — อัปเดตอัตโนมัติจะทับกัน ให้ push ก่อน`)
+    if (state.ahead) throw new Error(`เครื่องนี้มีการแก้ไข ${state.ahead} รายการที่ยังไม่ได้เผยแพร่ — ให้ผู้ดูแลตรวจสอบก่อนอัปเดต`)
     const why = busy()
     if (why) throw new Error(busyMessage(why))
 
@@ -130,10 +131,10 @@ export function createUpdater({ log, busy, cwd = ROOT, schedule = true }) {
     const stashes = async () => (await run(['stash', 'list'])).stdout.split(/\r?\n/).filter(Boolean).length
     const stashBefore = await stashes()
     try {
-      log(`อัปเดตจาก GitHub ${count} commit (${from} → ${state.upstream})`)
+      log(`กำลังติดตั้งอัปเดต ${count} รายการ จากรุ่น ${from}`)
       const pulled = await run(['pull', '--ff-only', '--autostash'], { timeout: 120_000 })
       if (!pulled.ok) {
-        log(`อัปเดตไม่สำเร็จ: ${pulled.stderr}`)
+        log(`อัปเดตไม่สำเร็จ: ${explain(pulled.stderr)}`)
         throw new Error(explain(pulled.stderr))
       }
       const to = (await run(['rev-parse', '--short', 'HEAD'])).stdout

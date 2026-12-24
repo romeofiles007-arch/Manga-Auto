@@ -14,6 +14,7 @@ import { execFile } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { shipsToCustomer, isProtected, isCustomerData, USER_CONFIG, DEFAULT_CONFIG, customerDefaults, installerProblems } from './package-rules.js'
+import { publicUpdateText } from './update-text.js'
 
 const CHECK_EVERY_MS = 30 * 60_000
 const FIRST_CHECK_MS = 20_000
@@ -32,15 +33,15 @@ const decode = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&qu
 /** commit ล่าสุดของสาขา — ถามแบบ git ls-remote ผ่าน https (repo public ไม่ต้องล็อกอิน) */
 async function remoteHead(repo, branch, fetchFn) {
   const res = await fetchFn(`${repo}.git/info/refs?service=git-upload-pack`, { headers: { 'user-agent': 'git/2.45 cartoon-auto' }, signal: AbortSignal.timeout(30_000) })
-  if (res.status === 401 || res.status === 404) throw new Error('GitHub ไม่ให้เข้าถึง repo (repo ถูกปิดเป็น private หรือเปลี่ยนชื่อ)')
-  if (!res.ok) throw new Error(`GitHub ตอบ ${res.status}`)
+  if (res.status === 401 || res.status === 404) throw new Error('เข้าถึงแหล่งอัปเดตไม่ได้')
+  if (!res.ok) throw new Error(`เซิร์ฟเวอร์อัปเดตตอบ ${res.status}`)
   const text = await res.text()
   const ref = `refs/heads/${branch}`
   for (const line of text.split('\n')) {
     const m = /([0-9a-f]{40}) (\S+?)(?:\0|$)/.exec(line)
     if (m && m[2] === ref) return m[1]
   }
-  throw new Error(`ไม่พบสาขา ${branch} บน GitHub`)
+  throw new Error(`ไม่พบช่องทางอัปเดต ${branch}`)
 }
 
 /** commit ล่าสุด 20 รายการจากฟีดของหน้าเว็บ (ใหม่ → เก่า) — ใช้แสดง "มีอะไรใหม่" เท่านั้น อ่านไม่ได้ก็อัปเดตได้ */
@@ -51,9 +52,9 @@ async function recentCommits(repo, branch, fetchFn) {
     const xml = await res.text()
     return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => ({
       sha: /Commit\/([0-9a-f]{40})/.exec(e)?.[1] ?? '',
-      subject: decode(/<title>\s*([\s\S]*?)\s*<\/title>/.exec(e)?.[1] ?? ''),
+      subject: publicUpdateText(decode(/<title>\s*([\s\S]*?)\s*<\/title>/.exec(e)?.[1] ?? '')),
       date: /<updated>([^<]+)<\/updated>/.exec(e)?.[1] ?? null,
-      author: decode(/<name>([^<]*)<\/name>/.exec(e)?.[1] ?? ''),
+      author: publicUpdateText(decode(/<name>([^<]*)<\/name>/.exec(e)?.[1] ?? '')),
     })).filter((c) => c.sha)
   } catch {
     return []
@@ -200,14 +201,14 @@ export function createPackageUpdater({ log = () => {}, busy = () => false, cwd, 
       state.behind = Math.max(1, commits.length)
       state.commits = commits.map(({ sha, date, author, subject }) => ({ sha: sha.slice(0, 7), date, author, subject }))
       state.notes = unknown
-        ? ['ติดตั้งจาก ZIP ของ GitHub — ยังไม่รู้รุ่นในเครื่อง กดอัปเดตครั้งเดียวให้เป็นรุ่นล่าสุด (ค่าที่ตั้งไว้ไม่หาย)']
+        ? ['ยังไม่ทราบรุ่นที่ติดตั้ง — กดอัปเดตเพื่อติดตั้งรุ่นล่าสุดและเก็บค่าตั้งเดิม']
         : at < 0 && recent.length ? [`รุ่นในเครื่องเก่ากว่า ${recent.length} รายการล่าสุด`] : []
       state.error = null
       state.checkedAt = Date.now()
       return snapshot()
     } catch (err) {
       const msg = String(err?.cause?.code ?? err?.message ?? err)
-      return snapshot(/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|fetch failed|aborted|timeout/i.test(msg) ? 'ต่อ GitHub ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่' : msg)
+      return snapshot(/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|fetch failed|aborted|timeout/i.test(msg) ? 'ติดต่อเซิร์ฟเวอร์อัปเดตไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่' : publicUpdateText(msg))
     } finally {
       state.checking = false
     }
@@ -226,12 +227,12 @@ export function createPackageUpdater({ log = () => {}, busy = () => false, cwd, 
     const tmp = join(cwd, '.update-tmp')
     state.applying = true
     try {
-      log(`อัปเดตจาก GitHub ${count} รายการ (${(v.sha ?? v.commit).slice(0, 7)} → ${sha.slice(0, 7)})`)
+      log(`กำลังติดตั้งอัปเดต ${count} รายการ (${(v.sha ?? v.commit).slice(0, 7)} → ${sha.slice(0, 7)})`)
       rmSync(tmp, { recursive: true, force: true })
       mkdirSync(join(tmp, 'x'), { recursive: true })
       const zipUrl = `${v.repo.replace('https://github.com/', 'https://codeload.github.com/')}/zip/${sha}`
       const res = await fetchFn(zipUrl, { signal: AbortSignal.timeout(10 * 60_000) })
-      if (!res.ok) throw new Error(`โหลดรุ่นใหม่จาก GitHub ไม่ได้ (${res.status})`)
+      if (!res.ok) throw new Error(`ดาวน์โหลดรุ่นใหม่ไม่ได้ (${res.status})`)
       const zip = join(tmp, 'update.zip')
       writeFileSync(zip, Buffer.from(await res.arrayBuffer()))
       await untar(zip, join(tmp, 'x'))
@@ -243,7 +244,7 @@ export function createPackageUpdater({ log = () => {}, busy = () => false, cwd, 
       const missing = MUST_HAVE.filter((f) => !existsSync(join(src, f)))
       const bad = [...missing.map((f) => `ไม่มี ${f}`), ...installerProblems((f) => (existsSync(join(src, f)) ? readFileSync(join(src, f)) : null), { requireSetupExe: false })]
       // (setup.exe ไม่ขึ้น git — มีในเครื่องลูกค้าอยู่แล้ว จึงไม่ถือว่าขาด)
-      if (bad.length) throw new Error(`รุ่นใหม่บน GitHub ไม่ครบ ระบบไม่ได้เปลี่ยนอะไร: ${bad.join(' · ')}`)
+      if (bad.length) throw new Error(`แพ็กเกจอัปเดตไม่ครบ ระบบไม่ได้เปลี่ยนอะไร: ${bad.join(' · ')}`)
 
       const { changed, removed, failed, shipped } = installTree(src, cwd, v.files ?? [])
       if (failed.length) {
@@ -256,8 +257,8 @@ export function createPackageUpdater({ log = () => {}, busy = () => false, cwd, 
       state.applied = { at: Date.now(), from: (v.sha ?? v.commit).slice(0, 7), to: sha.slice(0, 7), count, stashKept: false, notes }
       log(`อัปเดตแล้ว → ${sha.slice(0, 7)} · เปลี่ยน ${changed.length} ไฟล์${removed.length ? ` · ลบ ${removed.length} ไฟล์` : ''}${notes.length ? ` · ${notes.join(' · ')}` : ''}`)
     } catch (err) {
-      if (!/อัปเดตได้ไม่ครบ/.test(err.message)) log(`อัปเดตไม่สำเร็จ: ${err.message}`)
-      throw err
+      if (!/อัปเดตได้ไม่ครบ/.test(err.message)) log(`อัปเดตไม่สำเร็จ: ${publicUpdateText(err.message)}`)
+      throw new Error(publicUpdateText(err.message), { cause: err })
     } finally {
       rmSync(tmp, { recursive: true, force: true })
       state.applying = false

@@ -32,6 +32,7 @@ import { Readable } from 'node:stream'
 import { join, dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { ensureUpdateSource } from './update-source.mjs'
 
 const HOST = process.env.CARTOON_AUTO_HOST || 'com.mangaauto.bridge'
 const DIR = dirname(fileURLToPath(import.meta.url))
@@ -327,20 +328,15 @@ function ensureUsableSettings() {
   report('ตั้งค่าให้ใช้ได้ทันที', true, changes.join(' · '))
 }
 
-/**
- * ติดตั้งจาก ZIP ของ GitHub ตรงๆ (ไม่มี git และไม่มี VERSION.json แบบแพ็กเกจ) → สร้าง VERSION.json ให้
- * ระบบอัปเดตในโปรแกรมจึงดึงรุ่นใหม่เองได้ ไม่ต้องโหลด ZIP มาแตกทับอีก (ซึ่งทับการตั้งค่าของลูกค้า)
- */
-function ensureVersionFile() {
-  const file = join(ROOT, 'VERSION.json')
-  if (isDevFolder() || existsSync(file)) return
-  let repo = null
+function configureUpdates() {
+  if (isDevFolder()) return
   try {
-    repo = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).repository?.url ?? null
-  } catch {}
-  if (!repo) return
-  writeFileSync(file, JSON.stringify({ commit: 'unknown', sha: null, source: 'github-zip', repo: repo.replace(/\.git$/, ''), branch: 'main', files: [], createdAt: new Date().toISOString() }, null, 2) + '\n')
-  report('อัปเดตในโปรแกรม', true, 'เปิดใช้แล้ว — มีรุ่นใหม่จะขึ้นแถบ "มีอัปเดตใหม่" ในแผงข้าง')
+    const { enabled } = ensureUpdateSource(ROOT)
+    if (enabled) report('อัปเดตในโปรแกรม', true, 'พร้อมใช้งาน — กด “ตรวจอัปเดต” ในแผงข้างได้')
+    else report('อัปเดตในโปรแกรม', false, 'แพ็กเกจนี้ไม่มีข้อมูลแหล่งอัปเดต', 'ติดตั้งซ้ำด้วยแพ็กเกจรุ่นล่าสุด')
+  } catch {
+    report('อัปเดตในโปรแกรม', false, 'บันทึกข้อมูลอัปเดตไม่ได้', 'ตรวจสิทธิ์เขียนในโฟลเดอร์โปรแกรม แล้วรันตัวติดตั้งอีกครั้ง')
+  }
 }
 
 // ════════════════════════ 3. ลงทะเบียน native host ════════════════════════
@@ -842,7 +838,7 @@ report('Node.js', true, process.version)
 await ensureFfmpeg()
 await ensureEdgeTts()
 ensureUsableSettings()
-ensureVersionFile()
+configureUpdates()
 
 step('เชื่อมกับ Chrome')
 const hostPath = writeHostFiles()

@@ -49,6 +49,21 @@ function which(bin) {
   }
 }
 
+// ลูกค้าอัปเดตเองจาก GitHub (bridge/update-package.js) — ต้องรู้ repo และสาขาที่ push ขึ้นไป
+let repo = null
+let branch = 'main'
+try {
+  const upstream = execFileSync('git', ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  const [remoteName, ...branchParts] = upstream.split('/')
+  branch = branchParts.join('/') || 'main'
+  repo = githubRepoUrl(execFileSync('git', ['remote', 'get-url', remoteName], { cwd: ROOT, encoding: 'utf8' }))
+} catch {}
+// ยังไม่ได้ตั้ง remote (เช่น ก่อน push ครั้งแรก) → ใช้ repo ที่ประกาศใน package.json (ห้ามชี้ repo ของแอปอื่น)
+try {
+  repo ??= githubRepoUrl(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).repository?.url)
+} catch {}
+if (!repo) throw new Error('ไม่มีข้อมูลแหล่งอัปเดตสำหรับแพ็กเกจนี้ — ตรวจ package.json หรือสาขาที่ผูกไว้')
+
 // ── เริ่มจากโฟลเดอร์ว่าง ──
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
@@ -145,20 +160,6 @@ try {
   sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
   dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: ROOT, encoding: 'utf8' }).trim().length > 0
 } catch {}
-// ลูกค้าอัปเดตเองจาก GitHub (bridge/update-package.js) — ต้องรู้ repo และสาขาที่ push ขึ้นไป
-let repo = null
-let branch = 'main'
-try {
-  const upstream = execFileSync('git', ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-  const [remoteName, ...branchParts] = upstream.split('/')
-  branch = branchParts.join('/') || 'main'
-  repo = githubRepoUrl(execFileSync('git', ['remote', 'get-url', remoteName], { cwd: ROOT, encoding: 'utf8' }))
-} catch {}
-// ยังไม่ได้ตั้ง remote (เช่น ก่อน push ครั้งแรก) → ใช้ repo ที่ประกาศใน package.json (ห้ามชี้ repo ของแอปอื่น)
-try {
-  repo ??= githubRepoUrl(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).repository?.url)
-} catch {}
-if (!repo) console.warn('  ⚠️ ไม่พบ repo GitHub ที่ push ขึ้นไป — แพ็กเกจนี้อัปเดตเองไม่ได้')
 if (dirty) console.warn('  ⚠️ มีงานที่ยังไม่ commit — ลูกค้าอัปเดตเองได้เฉพาะของที่ push ขึ้น GitHub แล้ว')
 writeFileSync(join(OUT, 'VERSION.json'), JSON.stringify({ commit, sha, dirty, builtAt: new Date().toISOString(), repo, branch, files: shipped.sort() }, null, 2) + '\n')
 

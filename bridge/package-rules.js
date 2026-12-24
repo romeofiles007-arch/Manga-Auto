@@ -81,7 +81,7 @@ export function installerProblems(read, { requireSetupExe = true } = {}) {
   if (read('ติดตั้งครั้งแรก.bat')?.some((b) => b > 0x7f)) bad.push('ติดตั้งครั้งแรก.bat มีอักษรที่ไม่ใช่ ASCII')
   const ps = read('native/bootstrap.ps1')
   if (!ps || !(ps[0] === 0xef && ps[1] === 0xbb && ps[2] === 0xbf)) bad.push('native/bootstrap.ps1 ต้องเป็น UTF-8 แบบมี BOM (PowerShell 5 อ่านภาษาไทยเพี้ยน)')
-  for (const f of ['native/install.mjs', 'native/host.mjs', 'native/extension-id.txt', ...(requireSetupExe ? ['setup.exe'] : [])]) if (!read(f)) bad.push(`ไม่มี ${f}`)
+  for (const f of ['native/install.mjs', 'native/update-source.mjs', 'native/host.mjs', 'native/extension-id.txt', 'bridge/update-text.js', ...(requireSetupExe ? ['setup.exe'] : [])]) if (!read(f)) bad.push(`ไม่มี ${f}`)
   return bad
 }
 

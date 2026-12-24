@@ -40,7 +40,7 @@ Name: "thai"; MessagesFile: "compiler:Languages\Thai.isl"
 
 [Messages]
 thai.FinishedHeadingLabel=ติดตั้ง {#AppName} เสร็จแล้ว
-thai.FinishedLabel=เหลือขั้นสุดท้ายใน Chrome ทำครั้งเดียว (Chrome ไม่ให้โปรแกรมทำแทน):%n%n0. ใช้ Chrome profile ของบัญชีManga Auto (แยกจากแอปอื่น — จะได้ใช้พร้อมกันได้โดยแท็บไม่ชนกัน) แล้วทำข้อ 1-4 ใน profile นั้น%n1. ในหน้า chrome://extensions ที่เปิดไว้ให้ เปิดสวิตช์ "Developer mode" มุมขวาบน%n2. กด "Load unpacked"%n3. คลิกช่องที่อยู่ด้านบนของหน้าต่าง กด Ctrl+V (คัดลอกไว้ให้แล้ว) แล้ว Enter → Select Folder%n4. กดไอคอนจิ๊กซอว์บนแถบ Chrome → ปักหมุด {#AppName} → กดไอคอน%n%nก่อนใช้งาน ล็อกอิน ChatGPT และ Google Flow ใน Chrome profile นั้นไว้ (TikTok/Facebook ถ้าจะโพสต์)%nเคยติดตั้งแล้ว (อัปเดต) ข้ามขั้นนี้ได้ · ทำซ้ำได้จากไอคอน "{#AppName} - ตั้งค่า Chrome" บนเดสก์ท็อป
+thai.FinishedLabel=เหลือขั้นสุดท้ายใน Chrome ทำครั้งเดียว (Chrome ไม่ให้โปรแกรมทำแทน):%n%n0. ใช้ Chrome profile ของบัญชีManga Auto (แยกจากแอปอื่น — จะได้ใช้พร้อมกันได้โดยแท็บไม่ชนกัน) แล้วทำข้อ 1-4 ใน profile นั้น%n1. ในหน้า chrome://extensions ที่เปิดไว้ให้ เปิดสวิตช์ "Developer mode" มุมขวาบน%n2. กด "Load unpacked"%n3. คลิกช่องที่อยู่ด้านบนของหน้าต่าง กด Ctrl+V (คัดลอกไว้ให้แล้ว) แล้ว Enter → Select Folder%n4. กดไอคอนจิ๊กซอว์บนแถบ Chrome → ปักหมุด {#AppName} → กดไอคอน%n%nก่อนใช้งาน ล็อกอิน ChatGPT และ Google Flow ใน Chrome profile นั้นไว้ (TikTok/Facebook ถ้าจะโพสต์)%nเปิดแผงข้างแล้วกด “ตรวจอัปเดต” เพื่อดูว่ามีรุ่นใหม่หรือไม่%n%nเคยติดตั้งแล้ว (อัปเดต) ข้ามขั้นนี้ได้ · ทำซ้ำได้จากไอคอน "{#AppName} - ตั้งค่า Chrome" บนเดสก์ท็อป
 
 [Tasks]
 Name: "desktopicon"; Description: "สร้างไอคอนบนเดสก์ท็อป"
@@ -48,7 +48,8 @@ Name: "installchrome"; Description: "ดาวน์โหลดและติ�
 Name: "localvoice"; Description: "ระบบเสียงในเครื่อง: เสียงไทย F5-TTS · เทรนเสียงตัวเอง · ถอดเสียง Whisper (ดาวน์โหลด ~5GB ใช้เวลานาน · ไม่ติ๊กก็ใช้เสียง Edge ได้)"; Flags: unchecked; Check: HasNvidia
 
 [Files]
-Source: "{#Src}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Src}\*"; DestDir: "{app}"; Excludes: "projects\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Src}\projects\*"; DestDir: "{app}\projects"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs skipifsourcedoesntexist
 
 [Dirs]
 Name: "{app}\projects"
@@ -66,7 +67,7 @@ Name: "{autodesktop}\{#AppName} - ตั้งค่า Chrome"; Filename: "{app
 
 [Run]
 ; ลงทะเบียน native host + เปิดหน้า chrome://extensions + คัดลอกที่อยู่โฟลเดอร์ extension ลงคลิปบอร์ด
-Filename: "{app}\runtime\node\node.exe"; Parameters: """{app}\native\install.mjs"" --no-wait --no-shortcut"; WorkingDir: "{app}"; StatusMsg: "กำลังลงทะเบียนกับ Chrome..."; Flags: runhidden waituntilterminated
+Filename: "{app}\runtime\node\node.exe"; Parameters: """{app}\native\install.mjs"" --no-wait --no-shortcut"; WorkingDir: "{app}"; StatusMsg: "กำลังตั้งค่าการอัปเดตและเชื่อมต่อ Chrome..."; Flags: runhidden waituntilterminated
 ; ระบบเสียงในเครื่อง — เปิดหน้าต่างแยกให้เห็นความคืบหน้า (นาน) ไม่ขวางตัวติดตั้ง
 ; ใส่ py launcher ที่เพิ่งลงไว้หน้า PATH เอง (หน้าต่างนี้สืบ PATH เก่าของตัวติดตั้ง)
 Filename: "{cmd}"; Parameters: "/k chcp 65001 >nul & set ""PATH={localappdata}\Programs\Python\Launcher;%PATH%"" & powershell -NoProfile -ExecutionPolicy Bypass -File ""{app}\scripts\setup-tts.ps1"""; WorkingDir: "{app}"; Flags: nowait; Tasks: localvoice
